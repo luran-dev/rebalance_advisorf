@@ -1,3 +1,4 @@
+import { readBrowserCache, removeBrowserCache } from "./browserStorage";
 import type { PortfolioState } from "./accountState";
 import {
   countryOptions,
@@ -224,10 +225,10 @@ export const parsePortfolioBackup = (raw: string): PortfolioState => {
 };
 
 export const loadLegacyPortfolioState = (): PortfolioState | null => {
-  const raw = window.localStorage.getItem(storageKey);
+  const raw = readBrowserCache(storageKey);
   return raw === null ? null : parsePortfolioBackup(raw);
 };
 
 export const clearLegacyPortfolioState = () => {
-  window.localStorage.removeItem(storageKey);
+  removeBrowserCache(storageKey);
 };

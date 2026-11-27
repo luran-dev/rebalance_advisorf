@@ -1,3 +1,4 @@
+import { readBrowserCache, writeBrowserCache } from "./browserStorage";
 import type { Currency, FxQuote } from "./types";
 
 const ratesKey = "wb-fx-rates";
@@ -38,7 +39,7 @@ const readProperty = (value: object, key: Currency): unknown => {
 };
 
 export const loadStoredFxRates = (): StoredFxRates => {
-  const raw = window.localStorage.getItem(ratesKey);
+  const raw = readBrowserCache(ratesKey);
   if (raw === null) {
     return {};
   }
@@ -62,11 +63,11 @@ export const loadStoredFxRates = (): StoredFxRates => {
 };
 
 export const isFxCacheFresh = (): boolean => {
-  const lastRefresh = window.localStorage.getItem(lastRefreshKey);
+  const lastRefresh = readBrowserCache(lastRefreshKey);
   return lastRefresh !== null && Date.now() - new Date(lastRefresh).getTime() < cacheWindowMs;
 };
 
 export const saveStoredFxRates = (rates: StoredFxRates) => {
-  window.localStorage.setItem(ratesKey, JSON.stringify(rates));
-  window.localStorage.setItem(lastRefreshKey, new Date().toISOString());
+  writeBrowserCache(ratesKey, JSON.stringify(rates));
+  writeBrowserCache(lastRefreshKey, new Date().toISOString());
 };

@@ -1,3 +1,4 @@
+import { writeBrowserCache } from "./browserStorage";
 import type { Instrument } from "./types";
 
 const storageKey = "wb-security-masters";
@@ -31,5 +32,5 @@ const toStoredSecurityMaster = (instrument: Instrument): StoredSecurityMaster =>
 });
 
 export const saveSecurityMasters = (instruments: readonly Instrument[]) => {
-  window.localStorage.setItem(storageKey, JSON.stringify(instruments.map(toStoredSecurityMaster)));
+  writeBrowserCache(storageKey, JSON.stringify(instruments.map(toStoredSecurityMaster)));
 };
