@@ -22,6 +22,7 @@ const emptyDraft = (accountId: AccountId): TargetAllocationDraft => ({
 });
 
 export function StrategyTable({
+  isV2 = false,
   accounts,
   activeAccount,
   instruments,
@@ -31,6 +32,7 @@ export function StrategyTable({
   onDeleteTargetAllocation,
   onOpenMarketDetail,
 }: {
+  readonly isV2?: boolean;
   readonly accounts: readonly Account[];
   readonly activeAccount: AccountId | "all";
   readonly instruments: readonly Instrument[];
@@ -56,11 +58,11 @@ export function StrategyTable({
   const canAddInCurrentView = activeAccount !== "all" && defaultAccountId.length > 0;
 
   return (
-    <section className="panel table-panel">
+    <section className={`panel table-panel${isV2 ? " v2-target-panel" : ""}`}>
       <div className="panel-heading">
         <div>
           <p className="eyebrow">투자 전략 설정</p>
-          <h2>목표 비중</h2>
+          <h2>{isV2 ? "목표 비중 설정" : "목표 비중"}</h2>
         </div>
         <div className="panel-heading-actions">
           <button
@@ -76,7 +78,24 @@ export function StrategyTable({
         </div>
       </div>
       {!canAddInCurrentView ? <p className="target-hint">계좌별 화면에서 새 목표 비중 항목을 추가할 수 있습니다.</p> : null}
-      <div className="table-scroll" role="region" aria-label="목표 비중 전체 열" tabIndex={0}>
+      {isV2 ? (
+        <>
+          <p className="target-hint">종목별 목표를 수정하면 리밸런싱 점검과 자산 배분에 반영됩니다.</p>
+          <div className="v2-target-summaries" aria-label="계좌별 목표 비중 합계">
+            {accounts.filter((account) => activeAccount === "all" || account.id === activeAccount).map((account) => {
+              const total = targets.filter((target) => target.accountId === account.id).reduce((sum, target) => sum + target.targetPercent, 0);
+              return <div className="v2-target-summary" key={account.id}><span>{account.name}</span><strong>{total.toFixed(1)}% <small>설정 합계</small></strong><span>{total > 100 ? `100% 초과 ${(total - 100).toFixed(1)}%p` : `미배정 ${(100 - total).toFixed(1)}%p`}</span></div>;
+            })}
+          </div>
+          <div className="v2-target-sort"><span>{rows.length}개 목표 종목</span><SortHeaderButton label="목표 비율" direction={weightSort} onToggle={() => setWeightSort((current) => nextSortDirection(current))} /></div>
+          <ul className="v2-target-list" aria-label="계좌별 목표 투자 비중">
+            <TargetAllocationRows isV2 rows={rows} accounts={accounts} instruments={instruments} onEditTarget={(target) => setDialogState({ kind: "edit", target })} onDeleteTargetAllocation={onDeleteTargetAllocation} onOpenMarketDetail={onOpenMarketDetail} />
+          </ul>
+          {rows.length === 0 ? <p className="target-hint">설정된 목표 종목이 없습니다. 계좌를 선택하고 새 항목을 추가하세요.</p> : null}
+          <p className="target-hint">미배정 비중은 현금 목표로 자동 지정되지 않습니다.</p>
+        </>
+      ) : null}
+      <div hidden={isV2} className="table-scroll" role="region" aria-label="목표 비중 전체 열" tabIndex={0}>
         <table>
           <caption>계좌별 목표 투자 비중</caption>
           <thead>

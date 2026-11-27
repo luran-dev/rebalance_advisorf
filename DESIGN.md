@@ -270,3 +270,110 @@ Mixed: panels use subtle shadows plus crisp borders; dense tables use borders an
 | Item | Location | Why accepted | Owner / Exit |
 |------|----------|--------------|--------------|
 | Live market prices are seeded sample data | App data model | External brokerage/market API integration requires user-selected providers and credentials | Replace sample price adapter with authenticated provider integration |
+
+## 9. UI versions (2026-11-27)
+
+The approved contract is `ui_improve/handoff.html`; `index.html` is visual inspiration only.
+v1 remains the default. Shared React instances, portfolio state, calculations, APIs and all
+16 holding columns remain intact. No prototype calculation or cash-target policy is adopted.
+
+Layout: retain the existing sidenav / metrics / adjustable analysis split / holdings sequence.
+v2 uses neutral panels, a joined metric strip, restrained orange selection and local table
+scrolling. Mobile navigation wraps and scrolls within its own region; all commands remain reachable.
+
+Primary settings action: Apply. Priorities: selected version, scope of persistence, apply/cancel.
+Required: v1/v2 radios, Apply, Cancel, close, Escape, focus restoration, persistence failure feedback.
+Left out: prototype tabs, sample values, decorative labels, duplicated calculation/state layers.
+Component source: existing AppShellNav, panels, commands, forms and tables; settings uses native dialog.
+
+v2 tokens override existing roles only beneath `[data-ui-version="v2"]`:
+app #F6F7F9, panel #FFFFFF, subtle #F2F4F7, warm selection #FFF2E7,
+primary #242424, secondary/muted #5F6875, border #D9DEE5, control border #7B8592,
+orange #FF9416, dark orange #994700, strong orange #783700,
+buy/gain #A91D63, sell/loss #17658C, good #216A49, warning #875000.
+Body/input 16px, table 14px, caption 12px, heading 28px, metric 28–32px;
+8px radii, existing 4px spacing scale, panels without shadows. Touch targets 44px.
+Only the existing light theme is supported. Native modal backdrop uses rgba(36,36,36,.42).
+
+Persistence: browser-local `rebalance-advisor.uiVersion` (`v1`/`v2`), shared across logins,
+no cross-tab sync, no portfolio API write. Invalid/missing/unreadable values fall back to v1.
+Failure to persist keeps the in-memory choice and displays a warning. Login remains v1-styled.
+
+Verification ledger:
+- G1: settings absent → native dialog, persistence and keyboard regression checks.
+- G2: v2 absent → scoped tokens and responsive screenshots.
+- G3: switching must preserve state → table identity, values, sorting, frozen columns and save-count checks.
+
+Verification outcome: G1/G2/G3 passed the browser scenarios in
+`.qa/ui-versions/results.json`; before/after and settings screenshots are in that folder.
+`pnpm test` passes 71 cases and `pnpm build` succeeds. The independent review's
+storage-denied startup finding was fixed in optional cache access, with malformed
+legacy JSON validation retained. Accessibility verification scope and limitations are
+recorded in `.qa/ui-versions/REPORT.md`; no full WCAG certification is claimed.
+
+## 10. Reference-led v2 revision (2026-11-27)
+
+User explicitly superseded the handoff's same-layout constraint: v2 should now resemble
+`ui_improve/index.html`. v1 remains unchanged. The screenshot at
+`.qa/v2-reference/reference-1440.png` is the geometry reference; figures are real app data.
+
+Layout: 232px sidenav, 64px utility rail, 40px content gutters; four joined metrics;
+three tabs; overview main table + 288px allocation/check rail with a 24px gap.
+At <=1100px the rail moves below the table; <=760px navigation is expandable and review
+rows become labelled cards. Detailed 16-column holdings remain horizontally scrollable.
+
+Primary action: target allocation editing. Information priorities: total valuation,
+adjustment list by drift, current versus target allocation. Required content: account
+selector, saved state, FX/price status, all existing management actions, all 16 holdings
+columns, opinion details, original charts and adjustable analysis panels, edit/search,
+refresh, backup and authentication. Existing components stay mounted when tabs/versions
+change; presentation wrappers control visibility. No duplicate business state or API.
+
+Visual tokens follow index.html: #F7F8FA app, #FFFFFF panel, #222B36 text, #68717D muted,
+#E4E7EB border, #FFF2E7 selection, 12px panel corners; accessible darker orange #A84C0B
+for primary actions and #D86614 for accent bars. Existing buy/pink and sell/blue meanings
+stay explicit in words. Reference green is used for positive summary results only.
+4px spacing scale, 12/14/16/19/28px text; 28–36px metrics, 180ms feedback.
+
+No demo labels, fake prices, ±2pp threshold, rounding changes or residual cash targets.
+Target bars are account-value-weighted original target percentages; unset cash target
+is explicitly “미설정”. All financial calculations still use the original shared module.
+
+Reference revision verification: 74 unit/server cases pass; the built app on :4173
+passes the reference UI and existing version-switch regression scripts. Mobile focus
+on navigation open and v1→v2 application was corrected following independent review.
+See `.qa/v2-reference/REPORT.md` and current screenshot sets for the visual comparison
+and accessibility scope. v1 styles and financial calculation modules remain unchanged.
+
+### v2 target-setting return flow
+
+Layout: tabs are siblings of the header and panels inside app-content, so their sticky
+container spans the entire portfolio page rather than ending at the header boundary.
+The opaque navigation bar stays at the scroll owner's top (desktop main-content,
+mobile document), below existing modal layers. On mobile the return action occupies a
+second row. v1 has neither the visible bar nor the return action.
+
+The most recent non-target tab is remembered. All target-entry actions share navigation;
+repeated target entry and account changes do not overwrite the return destination.
+Return keeps the currently selected account and existing mounted table/editor state,
+scrolls to the navigation's natural anchor and focuses the selected tab. Explicit tabs
+remain available regardless of the remembered destination.
+
+Regression: scripts/v2-navigation-qa.mjs covers holdings → targets → other account →
+return, review → targets → repeated entry → return, frozen state/component preservation,
+sticky tab/return visibility at the bottom of the page, and focus at 1440/390/320px.
+
+### v2 target editor
+
+Layout: preserve adjustable analysis split and chart; the strategy panel uses a
+responsive asset list (name/account/code and metadata, target percentage, edit/delete).
+The existing main/document scroll owner and sticky return navigation remain unchanged.
+Primary action: add a target in the selected account; each row offers edit and delete.
+Priorities: account target totals, individual target weights, asset metadata.
+Required: all v1 columns, sort, add/search/edit/delete, detail links and validation.
+V1 retains its table. Both presentations use the same state, callbacks and dialog.
+V2 dialog emphasizes the percentage input and live total. No auto cash allocation or
+new allocation constraint is introduced. Unassigned/overallocated values are informational.
+Verification: 74 tests and build pass; reference regression covers 13 widths; dedicated
+v2-targets browser check saves 17.5% and verifies v1 sees it at 1440/390/320 using mocked
+APIs. Screenshots in .qa/v2-targets. This is not a full accessibility certification.

@@ -193,7 +193,7 @@ export function TargetAllocationDialog({
               ))}
             </select>
           </label>
-          <label>
+          <label className="target-weight-field">
             목표비율
             <span className="percent-input">
               <input

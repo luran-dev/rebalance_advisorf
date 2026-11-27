@@ -1,4 +1,4 @@
-import { BarChart3, Boxes, CircleDollarSign, DatabaseBackup, LogOut, PanelLeftClose, PanelLeftOpen, Settings } from "lucide-react";
+import { BarChart3, Boxes, CircleDollarSign, DatabaseBackup, LogOut, PanelLeftClose, PanelLeftOpen, Settings, SlidersHorizontal, ChartNoAxesColumnIncreasing, Target } from "lucide-react";
 import type { SaveStatus } from "../usePortfolioState";
 import type { Account, AccountId } from "../types";
 
@@ -14,6 +14,10 @@ export function AppShellNav({
   onLogout,
   onToggleCollapsed,
   onViewChange,
+  onOpenSettings,
+  isV2 = false,
+  mobileOpen = false,
+  onOpenTargets,
 }: {
   readonly accounts: readonly Account[];
   readonly activeView: AppView;
@@ -23,18 +27,22 @@ export function AppShellNav({
   readonly onLogout: () => Promise<void>;
   readonly onToggleCollapsed: () => void;
   readonly onViewChange: (view: AppView) => void;
+  readonly isV2?: boolean;
+  readonly mobileOpen?: boolean;
+  readonly onOpenTargets?: () => void;
+  readonly onOpenSettings: () => void;
 }) {
   const toggleLabel = isCollapsed ? "왼쪽 메뉴 펼치기" : "왼쪽 메뉴 접기";
 
   return (
-    <aside className={isCollapsed ? "side-nav collapsed" : "side-nav"}>
+    <aside id="app-navigation" className={`${isCollapsed ? "side-nav collapsed" : "side-nav"}${mobileOpen ? " mobile-open" : ""}`}>
       <div className="brand">
         <div className="brand-mark" aria-hidden="true">
-          RA
+          {isV2 ? <ChartNoAxesColumnIncreasing size={32} /> : "RA"}
         </div>
         <div className="brand-copy">
-          <strong>Rebalance Advisor</strong>
-          <span>투자 전략 관리</span>
+          <strong>{isV2 ? "Rebalance" : "Rebalance Advisor"}</strong>
+          <span>{isV2 ? "ADVISOR" : "투자 전략 관리"}</span>
         </div>
         <button
           aria-label={toggleLabel}
@@ -47,6 +55,7 @@ export function AppShellNav({
         </button>
       </div>
       <nav aria-label="계좌 보기">
+        {isV2 ? <span className="v2-nav-label">WORKSPACE</span> : null}
         <button
           aria-label="전체 포트폴리오"
           aria-pressed={activeView === "all"}
@@ -58,6 +67,7 @@ export function AppShellNav({
           <BarChart3 size={18} aria-hidden="true" />
           <span className="nav-item-label">전체 포트폴리오</span>
         </button>
+        {isV2 ? <span className="v2-nav-label v2-accounts-label">MY ACCOUNTS</span> : null}
         {accounts.map((account) => (
           <button
             aria-label={account.name}
@@ -74,6 +84,7 @@ export function AppShellNav({
         ))}
       </nav>
       <nav aria-label="메타 정보">
+        {isV2 ? <><span className="v2-nav-label">STRATEGY</span><button type="button" className="nav-item" onClick={onOpenTargets} aria-label="목표 비중 설정" title="목표 비중 설정"><Target size={18} /><span className="nav-item-label">목표 비중 설정</span></button><span className="v2-nav-label">MANAGEMENT</span></> : null}
         <button
           aria-label="계좌 관리"
           aria-pressed={activeView === "accounts"}
@@ -109,6 +120,10 @@ export function AppShellNav({
         </button>
       </nav>
       <div className="session-control">
+        <button className="nav-item" type="button" onClick={onOpenSettings} aria-label="사용자 설정" title="사용자 설정" aria-haspopup="dialog">
+          <SlidersHorizontal size={18} aria-hidden="true" />
+          <span className="nav-item-label">사용자 설정</span>
+        </button>
         <div className="session-copy">
           <strong title={userEmail}>{userEmail}</strong>
           <span className={saveStatus === "error" ? "save-status error" : "save-status"} aria-live="polite">

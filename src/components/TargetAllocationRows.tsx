@@ -2,6 +2,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import type { Account, Instrument, MarketDetailSubject, TargetAllocationKey, TargetAsset } from "../types";
 
 export function TargetAllocationRows({
+  isV2 = false,
   rows,
   accounts,
   instruments,
@@ -9,6 +10,7 @@ export function TargetAllocationRows({
   onDeleteTargetAllocation,
   onOpenMarketDetail,
 }: {
+  readonly isV2?: boolean;
   readonly rows: readonly TargetAsset[];
   readonly accounts: readonly Account[];
   readonly instruments: readonly Instrument[];
@@ -26,6 +28,21 @@ export function TargetAllocationRows({
         const currency = instrument?.currency ?? "KRW";
         const riskTone = instrument?.riskTone ?? "neutral";
         const riskLabel = instrument?.riskLabel ?? "미계산";
+
+        if (isV2) {
+          return <li className="v2-target-row" key={`${row.accountId}-${row.symbol}`}>
+            <div className="v2-target-asset">
+              <button className="asset-link" type="button" onClick={() => onOpenMarketDetail({accountId: row.accountId, accountName, assetClass: rowCategory, symbol: row.symbol, productName: rowName, suitability: row.suitability, currency, targetPercent: row.targetPercent})}>{rowName}</button>
+              <small>{accountName} · {row.symbol}</small>
+              <div className="v2-target-meta"><span>{rowCategory}</span><span className={`risk-badge risk-badge-${riskTone}`}>{riskLabel}</span><span>{row.suitability}</span></div>
+            </div>
+            <strong className="v2-target-weight">{row.targetPercent.toFixed(1)}<small>%</small></strong>
+            <div className="table-actions">
+              <button className="command" type="button" onClick={() => onEditTarget(row)} aria-label={`${rowName} 목표 비중 수정`}>편집</button>
+              <button className="icon-command icon-only danger" type="button" onClick={() => onDeleteTargetAllocation({accountId: row.accountId, symbol: row.symbol})} aria-label={`${rowName} 목표 비중 삭제`}><Trash2 size={16} aria-hidden="true" /></button>
+            </div>
+          </li>;
+        }
 
         return (
           <tr key={`${row.accountId}-${row.symbol}`}>
